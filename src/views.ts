@@ -23,7 +23,7 @@ export function startBounce() {
   const watch = new IntersectionObserver(([e]) => {
     clearTimeout(timer)
     // A moment's rest first, so it is seen after the page has stopped moving.
-    if (e.isIntersecting) timer = window.setTimeout(() => { watch.disconnect(); cards.classList.add('play') }, 350)
+    if (e.isIntersecting) timer = window.setTimeout(() => { watch.disconnect(); cards.classList.add('hop') }, 350)
   }, { threshold: 0.35 })
   watch.observe(cards)
 }

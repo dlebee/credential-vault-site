@@ -117,7 +117,7 @@ a { color: var(--green); text-underline-offset: 4px; text-decoration-thickness: 
 .systems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .systems li { display: flex; flex-direction: column; align-items: center; padding: 34px 24px 28px; border: 1px solid var(--line); border-radius: 18px; background: rgba(9, 18, 14, .85); } .systems svg { fill: var(--ink); }
 /* Each card hops once, one after the other, like three piano notes. */
-.systems.play li { animation: note .5s both; } .systems.play li:nth-child(2) { animation-delay: .26s; } .systems.play li:nth-child(3) { animation-delay: .52s; }
+.systems.hop li { animation: note .5s both; } .systems.hop li:nth-child(2) { animation-delay: .26s; } .systems.hop li:nth-child(3) { animation-delay: .52s; }
 @keyframes note {
   0% { transform: none; animation-timing-function: cubic-bezier(.15, .6, .35, 1); }
   42% { transform: translateY(-34px); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
