@@ -60,7 +60,25 @@ export function startDemo() {
     }
     buttons.forEach((b) => (b.disabled = false))
   }
-  buttons.forEach((b) => b.addEventListener('click', () => void run(b.dataset.answer === 'yes')))
+  const note = $('.ask-note'), yes = buttons.find((b) => b.dataset.answer === 'yes')!
+  buttons.forEach((b) => b.addEventListener('click', () => { note.hidden = true; void run(b === yes) }))
+
+  // Someone who scrolls on without answering still sees the story: the demo presses Approve itself.
+  let before = scrollY, waiting = 0
+  const passing = () => { const r = panel.getBoundingClientRect(), middle = (r.top + r.bottom) / 2; return middle < innerHeight * 0.47 && r.bottom > 120 }
+  const onScroll = () => {
+    const down = scrollY > before; before = scrollY
+    if (ran) { removeEventListener('scroll', onScroll); return }
+    if (!down || waiting || !passing()) return
+    // Not while the page is only flying past on its way to somewhere else.
+    waiting = window.setTimeout(() => {
+      waiting = 0
+      if (ran || !passing()) return
+      note.hidden = false; yes.classList.add('pressed'); setTimeout(() => yes.classList.remove('pressed'), 700)
+      void run(true)
+    }, 450)
+  }
+  addEventListener('scroll', onScroll, { passive: true })
 }
 
 /** The shell in the app's window types a short session once it is on screen. */
