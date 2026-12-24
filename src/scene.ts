@@ -267,7 +267,7 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       // Only the vaults in view are redrawn, 30 times a second at most.
       const tick = Math.floor(film * 30)
       for (const v of cells) {
-        if (z < v.z || z - v.z > 34 || scroll < 0.3) continue
+        if (z < v.z || z - v.z > 34 || open < 0.01) continue
         const s = v.vault.state(film, scroll), seen = `${tick} ${s.open}`
         if (seen === v.seen) continue
         v.seen = seen; drawCell(v.x, v.vault, s, film); v.tex.needsUpdate = true
