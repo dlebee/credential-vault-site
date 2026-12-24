@@ -14,3 +14,16 @@ export function startViews() {
   show(0)
   new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting && !picked) next() }, { threshold: 0.5 }).observe(picture)
 }
+
+/** The three systems hop once, one after the other, the first time they are on screen. */
+export function startBounce() {
+  const cards = document.querySelector<HTMLElement>('.systems')!
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+  let timer = 0
+  const watch = new IntersectionObserver(([e]) => {
+    clearTimeout(timer)
+    // A moment's rest first, so it is seen after the page has stopped moving.
+    if (e.isIntersecting) timer = window.setTimeout(() => { watch.disconnect(); cards.classList.add('play') }, 350)
+  }, { threshold: 0.35 })
+  watch.observe(cards)
+}

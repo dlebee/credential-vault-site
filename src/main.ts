@@ -4,7 +4,7 @@ import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 import { LENGTH, beatAt, beats } from './film.ts'
 import { startDemo, startShell } from './demo.ts'
-import { startViews } from './views.ts'
+import { startBounce, startViews } from './views.ts'
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
@@ -120,6 +120,6 @@ async function banner() {
   if (import.meta.env.DEV) Object.assign(window, { cvShow: (f: number, s: number) => { setPlaying(false); film = f; caption(); scene.render(f, s, { x: 0, y: 0 }) } })
 }
 
-setPlaying(playing); caption(); onScroll(); startDemo(); startShell(); startViews()
+setPlaying(playing); caption(); onScroll(); startDemo(); startShell(); startViews(); startBounce()
 // Without 3D graphics the page keeps its still background.
 banner().catch((e) => console.warn('banner unavailable', e))

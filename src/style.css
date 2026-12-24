@@ -115,7 +115,16 @@ a { color: var(--green); text-underline-offset: 4px; text-decoration-thickness: 
 .get { padding: clamp(110px, 18vh, 200px) 0 100px; text-align: center; background: radial-gradient(ellipse at 50% 38%, #0f3323 0, transparent 58%); }
 .get h2 { font-size: clamp(2.6rem, 7vw, 6rem); margin-top: 36px; } .get p { margin: 20px 0 34px; color: var(--dim); font-size: 1.12rem; }
 .systems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
-.systems li { display: flex; flex-direction: column; align-items: center; padding: 34px 24px 28px; border: 1px solid var(--line); border-radius: 18px; background: rgba(9, 18, 14, .85); } .systems svg { fill: var(--ink); } .systems h3 { font: 600 1.5rem var(--display); margin: 18px 0 0; } .systems p { flex: 1; margin: 6px 0 24px; font-size: .98rem; } .systems .btn { width: 100%; padding: 0 12px; }
+.systems li { display: flex; flex-direction: column; align-items: center; padding: 34px 24px 28px; border: 1px solid var(--line); border-radius: 18px; background: rgba(9, 18, 14, .85); } .systems svg { fill: var(--ink); }
+/* Each card hops once, one after the other, like three piano notes. */
+.systems.play li { animation: note .5s both; } .systems.play li:nth-child(2) { animation-delay: .26s; } .systems.play li:nth-child(3) { animation-delay: .52s; }
+@keyframes note {
+  0% { transform: none; animation-timing-function: cubic-bezier(.15, .6, .35, 1); }
+  42% { transform: translateY(-34px); animation-timing-function: cubic-bezier(.6, 0, .85, .5); }
+  80% { transform: translateY(4px) scale(1.012, .985); }
+  100% { transform: none; }
+}
+ .systems h3 { font: 600 1.5rem var(--display); margin: 18px 0 0; } .systems p { flex: 1; margin: 6px 0 24px; font-size: .98rem; } .systems .btn { width: 100%; padding: 0 12px; }
 .systems li:first-child { border-color: rgba(92, 214, 153, .5); box-shadow: 0 0 70px rgba(92, 214, 153, .12); } .later svg { fill: var(--dim); } .btn.off, .btn.off:hover { background: none; border-color: var(--line); color: var(--dim); box-shadow: none; cursor: default; }
 .get .beta { display: inline-flex; align-items: center; gap: 12px; margin: 34px 0 0; padding: 9px 20px 9px 9px; border: 1px solid var(--line); border-radius: 99px; color: #d2ded8; font-size: 1rem; } .beta b { padding: 4px 13px; border-radius: 99px; background: var(--green); color: #04120b; font-weight: 600; }
 #download:focus { outline: none; }
