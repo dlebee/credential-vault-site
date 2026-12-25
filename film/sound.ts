@@ -1,4 +1,4 @@
-// The film's music, made from scratch: techno, with two half-time wobble passages.
+// The film's music, made from scratch: an orchestra of electric strings, brass and big drums over a techno pulse.
 import { B, LEAD, SECONDS } from './score.ts'
 
 export async function sound() {
@@ -73,21 +73,22 @@ export async function sound() {
     const d = shape(2.5), f = filt('lowpass', cut, 7, d); d.connect(g); f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(90, t + l)
     for (const c of [-7, 7]) osc('sawtooth', D1 * 2 * semi(n), t, l + 0.02, gain(0.4, f), c)
   }
-  /** The wobble: one growling note whose filter opens and shuts `rate` times a beat. */
-  const wobble = (b: number, len: number, n: number, rate_: number, v = 0.23) => {
-    const t = T(b), l = len * B, g = gain(0, music); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.006); g.gain.setValueAtTime(v, t + l - 0.03); g.gain.linearRampToValueAtTime(0, t + l)
-    const d = shape(4); d.connect(g); toHall(g, 0.06)
-    const f = filt('lowpass', 200, 9, d), f2 = filt('peaking', 900, 3, f); f2.gain.value = 9
-    for (let s = 0; s <= l; s += 0.004) { const w = (0.5 - 0.5 * Math.cos((s / B) * rate_ * Math.PI * 2)) ** 1.5; f.frequency.linearRampToValueAtTime(110 + w * 2300, t + s); f2.frequency.linearRampToValueAtTime(420 + w * 1300, t + s) }
-    const f0 = D1 * semi(n); for (const [ty, k, c, a] of [['sawtooth', 2, -11, 0.4], ['sawtooth', 2, 9, 0.4], ['square', 1, 0, 0.35], ['sawtooth', 4, 4, 0.14]] as const) osc(ty, f0 * k, t, l, gain(a, f2), c)
-    const s = gain(0, music); s.gain.setValueAtTime(0, t); s.gain.linearRampToValueAtTime(0.27, t + 0.01); s.gain.setValueAtTime(0.27, t + l - 0.03); s.gain.linearRampToValueAtTime(0, t + l); osc('sine', f0, t, l, s)
-  }
-  const stab = (b: number, n: number, v = 0.12) => { const t = T(b), g = gain(0, music); env(g.gain, t, v, 0.003, 0.2); toHall(g, 0.7); const f = filt('lowpass', 3200, 4, g); f.frequency.setValueAtTime(3200, t); f.frequency.exponentialRampToValueAtTime(400, t + 0.2); for (const k of [0, 3, 7, 10]) for (const c of [-8, 8]) osc('sawtooth', D1 * 8 * semi(n + k), t, 0.25, gain(0.3, f), c) }
   const pad = (b0: number, b1: number, notes: number[], v: number, c0: number, c1: number) => {
     const t = T(b0), e = T(b1), g = gain(0, music); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (e - t) * 0.4); g.gain.setValueAtTime(v, e - 0.1); g.gain.linearRampToValueAtTime(0, e); toHall(g, 0.5)
     const f = filt('lowpass', c0, 2, g); f.frequency.setValueAtTime(c0, t); f.frequency.exponentialRampToValueAtTime(c1, e); for (const n of notes) for (const c of [-12, 11]) osc('sawtooth', D1 * 2 * semi(n), t, e - t, gain(0.2, f), c)
   }
 
+  const brass = (b: number, len: number, notes: number[], v: number) => {
+    const t = T(b), l = len * B, g = gain(0, music); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.06); g.gain.linearRampToValueAtTime(v * 0.75, t + l * 0.6); g.gain.linearRampToValueAtTime(0, t + l + 0.12); toHall(g, 0.6)
+    // Brass opens up as it is blown, then settles.
+    const f = filt('lowpass', 500, 1.2, g); f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(3100, t + 0.09); f.frequency.exponentialRampToValueAtTime(1300, t + Math.max(0.2, l))
+    for (const n of notes) for (const c of [-6, 6]) osc('sawtooth', D1 * semi(n), t, l + 0.14, gain(0.25, f), c)
+  }
+  const taiko = (b: number, v = 0.6) => {
+    const t = T(b), g = gain(0, drums); env(g.gain, t, v, 0.003, 0.5); toHall(g, 0.5)
+    const d = shape(2); d.connect(g); osc('sine', 95, t, 0.55, d).frequency.exponentialRampToValueAtTime(48, t + 0.25)
+    const n = gain(0, drums); env(n.gain, t, v * 0.3, 0.001, 0.06); hiss(t, 0.08, filt('lowpass', 900, 0.7, n))
+  }
   // Electric strings. Notes count half steps up from the lowest D: 24 is a cello's D, 48 a violin's.
   const strings = gain(1, music); toHall(strings, 0.75)
   const bow = (b: number, len: number, n: number, v: number, bright = 2200) => {
@@ -119,7 +120,7 @@ export async function sound() {
   for (const [b, l, n] of [[40, 4, 48], [44, 3, 50], [47, 1, 46], [60, 3, 56]]) bow(b, l, n, 0.1, 3600)
   bow(64, 6, 24, 0.12, 1400); bow(70, 5, 22, 0.12, 1500); bow(75, 4, 19, 0.15, 1900)
   // Through the open door
-  for (const [b, l, n] of [[80, 3, 48], [83, 1, 51], [84, 2, 50], [86, 2, 46], [88, 3, 48], [91, 1, 55], [92, 2, 53], [94, 2, 49]]) { bow(b, l, n, 0.17, 4200); bow(b, l, n - 12, 0.1, 2600) }
+  for (const [b, l, n] of [[80, 3, 48], [83, 1, 51], [84, 2, 50], [86, 2, 46], [88, 3, 48], [91, 1, 55], [92, 2, 53], [94, 2, 49]]) { bow(b, l, n, 0.17, 4200); bow(b, l, n - 12, 0.1, 2600); brass(b, l, [n - 12, n - 24], 0.13) }
   run(104, 108, Dm, 0.25, 0.17, 0.19, 4000); run(108, 111, F, 0.25, 0.19, 0.21, 4400); for (const [b, l, n] of [[104, 4, 55], [108, 2, 56], [110, 1.8, 58]]) bow(b, l, n, 0.13, 4200)
   bow(118.3, 8, 24, 0.12, 1500); bow(119, 7.4, 48, 0.05, 2400); bow(120.6, 6, 52, 0.05, 2400)
 
@@ -138,13 +139,20 @@ export async function sound() {
   rise(10, 31, 0.5)
 
   // Two: sealed
-  const techno = (b0: number, b1: number, root: (b: number) => number, busy = 1) => {
+  /** A techno pulse under an orchestra: low strings driving in sixteenths, brass hits, big drums. */
+  const techno = (b0: number, b1: number, root: (b: number) => number) => {
     for (let b = b0; b < b1; b++) {
-      kick(b, 1); hat(b + 0.5, 0.26, 0.09); if (b % 2) clap(b, 0.36)
-      for (const q of [0.25, 0.75]) hat(b + q, 0.09)
-      ;[0.25, 0.5, 0.75].forEach((q, i) => bass(b + q, root(b) + (i === 2 && b % 4 === 3 ? 12 : 0), 0.24, 0.42, 420 + ((b - b0) / (b1 - b0)) * 1500))
+      const r = root(b)
+      kick(b, 1); hat(b + 0.5, 0.15, 0.08); if (b % 2) clap(b, 0.2)
+      for (const q of [0.25, 0.75]) hat(b + q, 0.05)
+      bass(b + 0.02, r, 0.95, 0.3, 240)
+      for (let q = 0; q < 4; q++) pluck(b + q / 4, [12, 12, 24, 12][q] + r, q ? 0.16 : 0.24, 1500 + ((b - b0) / (b1 - b0)) * 1600)
     }
-    for (let b = b0; b < b1; b += 4) for (const q of [0, 0.75, 1.5, 2.75, 3.5]) if (busy) stab(b + q, root(b))
+    for (let b = b0; b < b1; b += 4) {
+      const r = root(b)
+      brass(b, Math.min(3.8, b1 - b - 0.2), [12 + r, 19 + r, 24 + r], 0.1); taiko(b, 0.6); taiko(b + 2.5, 0.4); taiko(b + 3, 0.5)
+      for (const q of [0, 0.75, 1.5, 2.75, 3.5]) if (b + q < b1) brass(b + q, 0.4, [24 + r, 31 + r, 36 + r], 0.13)
+    }
   }
   crash(32); crash(56, 0.24); crash(80, 0.34); crash(104, 0.24); crash(112, 0.3)
   boom(32, 1); steel(32, 0.5, 140); for (const b of [36, 36.5, 37, 37.5]) steel(b, 0.3, 260 + (b - 36) * 90)
@@ -164,14 +172,13 @@ export async function sound() {
 
   // Four: open
   boom(80, 1.1, 2.6); steel(80, 0.5, 120)
-  const half = (b: number) => { kick(b, 1.05); kick(b + 1.5, 0.7); clap(b + 2, 0.62, true); kick(b + 3.25, 0.6); for (let q = 0; q < 4; q += 0.5) hat(b + q, 0.15, 0.04); hat(b + 3.75, 0.2, 0.1) }
-  for (let b = 80; b < 96; b += 4) half(b)
-  wobble(80, 2, 0, 1); wobble(82, 1, 0, 2); wobble(83, 1, 3, 3); wobble(84, 1.5, 0, 2); wobble(85.5, 0.5, 12, 4); wobble(86, 2, -2, 1.5)
-  wobble(88, 1, 0, 2); wobble(89, 1, 0, 3); wobble(90, 1, 3, 2); wobble(91, 1, 5, 4); wobble(92, 2, -2, 2); wobble(94, 1, 1, 3); wobble(95, 1, 1, 6)
+  techno(80, 96, (b) => (b < 84 ? 0 : b < 88 ? -2 : b < 92 ? 0 : b < 94 ? 5 : 1))
+  run(80, 84, Dm, 0.25, 0.19, 0.2, 4200); run(84, 88, C, 0.25, 0.2, 0.2, 4200); run(88, 92, Dm, 0.25, 0.2, 0.21, 4400); run(92, 94, Gm, 0.25, 0.21, 0.21, 4400); run(94, 96, Eb, 0.25, 0.21, 0.23, 4600)
+  for (const b of [82, 86, 90, 94, 95, 95.5]) taiko(b, 0.5)
   for (const b of [84, 88, 92]) steel(b, 0.24, 420)
   freeze(96, 104)
   boom(104, 1); steel(104, 0.4, 160)
-  techno(104, 111, (b) => (b < 108 ? 0 : 3)); for (const [b, n, r] of [[105, 0, 2], [107, 0, 4], [109, 3, 3]]) wobble(b, 1, n, r, 0.17)
+  techno(104, 111, (b) => (b < 108 ? 0 : 3))
   for (let q = 110; q < 112; q += 0.25) clap(q, 0.2 + (q - 110) * 0.15, true); rise(106, 112, 0.4)
 
   // Five: sealed again
