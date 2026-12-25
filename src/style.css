@@ -141,7 +141,7 @@ a { color: var(--green); text-underline-offset: 4px; text-decoration-thickness: 
   100% { transform: none; }
 }
  .systems h3 { font: 600 1.5rem var(--display); margin: 18px 0 0; } .systems p { flex: 1; margin: 6px 0 24px; font-size: .98rem; } .systems .btn { width: 100%; padding: 0 12px; }
-.systems li:first-child { border-color: rgba(92, 214, 153, .5); box-shadow: 0 0 70px rgba(92, 214, 153, .12); } .later svg { fill: var(--dim); } .btn.off, .btn.off:hover { background: none; border-color: var(--line); color: var(--dim); box-shadow: none; cursor: default; }
+.systems li:not(.later) { border-color: rgba(92, 214, 153, .5); box-shadow: 0 0 70px rgba(92, 214, 153, .12); } .later svg { fill: var(--dim); } .btn.off, .btn.off:hover { background: none; border-color: var(--line); color: var(--dim); box-shadow: none; cursor: default; }
 .get .beta { display: inline-flex; align-items: center; gap: 12px; margin: 34px 0 0; padding: 9px 20px 9px 9px; border: 1px solid var(--line); border-radius: 99px; color: #d2ded8; font-size: 1rem; } .beta b { padding: 4px 13px; border-radius: 99px; background: var(--green); color: #04120b; font-weight: 600; }
 #download:focus { outline: none; }
 
