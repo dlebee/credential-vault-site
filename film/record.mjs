@@ -17,12 +17,12 @@ const open = async (tall) => {
   await p.goto(`http://127.0.0.1:${port}/film.html${tall ? '?tall' : ''}`); await p.waitForFunction(() => window.film, null, { timeout: 30000 }); return p
 }
 const ff = (...a) => execFileSync('ffmpeg', ['-y', '-v', 'error', ...a])
-const sound = async () => { const p = await open(false); writeFileSync(`${out}film.wav`, Buffer.from(await p.evaluate(() => window.film.sound()), 'base64')); await p.close() }
+const sound = async (only) => { const p = await open(false); writeFileSync(`${out}film${only ? `-${only}` : ''}.wav`, Buffer.from(await p.evaluate((o) => window.film.sound(o), only), 'base64')); await p.close() }
 
 if (args[0] === 'look') {
   const tall = args.includes('--tall'), p = await open(tall)
   for (const b of args.slice(1).filter((a) => !a.startsWith('--'))) writeFileSync(`${out}look-${tall ? 't' : 'w'}-${b.padStart(5, '0')}.jpg`, Buffer.from(await p.evaluate((n) => window.film.at(n), Number(b)), 'base64'))
-} else if (args[0] === 'sound') await sound()
+} else if (args[0] === 'sound') await sound(args[1])
 else {
   const cut = async (tall) => {
     const name = tall ? 'tall' : 'wide', parts = 3, pages = await Promise.all(Array.from({ length: parts }, () => open(tall))), total = await pages[0].evaluate(() => window.film.frames)

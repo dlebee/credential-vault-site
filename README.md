@@ -17,7 +17,8 @@ npm run build    # writes dist/
 | `src/demo.ts` | The simulated agent and shell sessions |
 | `src/views.ts` | The window that sweeps between Rules and Activity |
 | `src/cinema.ts` | Opens the film with sound when the banner is clicked |
-| `film/` | How the film is made: its timing, picture and music. `node film/record.mjs` records it |
+| `film/` | How the film is made: its timing, picture and music. `node film/record.mjs` records it, `film/finish.sh wide` and `tall` make the files the site serves |
+| `film/instruments/` | Recorded notes the music is played on, public domain (CC0) |
 | `public/film/` | The finished film, wide and tall |
 | `public/shots/` | App screenshots, all with made-up test data |
 

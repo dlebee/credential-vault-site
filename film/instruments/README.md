@@ -1,0 +1,1 @@
+Recordings from [VS Chamber Orchestra: Community Edition](https://github.com/sgossner/VSCO-2-CE), by Sam Gossner and Simon Dalzell, public domain (CC0 1.0). Trimmed and converted to Opus. Named `<instrument>-<MIDI note>-<take>`.

@@ -1,7 +1,6 @@
-// The film's clock. Picture and sound are both written in beats, so every cut lands.
-// The first drop is at beat 32; the film starts well before beat 0, for a long, slow build.
-export const BPM = 140, B = 60 / BPM, LEAD = 24, BEATS = 128, SECONDS = (LEAD + BEATS) * B
-/** Hits that shake the picture: [beat, strength]. */
-export const hits: [number, number][] = [[8, 0.25], [12, 0.3], [16, 0.35], [19, 0.4], [32, 1], [36, 0.35], [38, 0.35], [40, 0.5], [44, 0.3], [56, 1], [58, 0.4], [60, 0.4], [78, 0.35], [80, 1.3], [84, 0.4], [88, 0.4], [92, 0.4], [104, 0.9], [108, 0.4], [112, 1.5]]
-/** Time itself: [beat, film seconds]. Flat stretches are the freezes. */
-export const clock: [number, number][] = [[-LEAD, 0], [8, 3.5], [16, 6], [28, 11], [31, 14.5], [32, 15], [48, 23.5], [48.35, 23.6], [55.7, 23.68], [56, 23.8], [64, 27.5], [80, 32], [95.6, 41], [96, 41.1], [103.6, 41.2], [104, 41.4], [112, 47], [128, 52]]
+// The film's clock: when each scene starts, in seconds. Picture and music both read it.
+export const cues = { vault: 0, ask: 7, walk: 16, lock: 74.5, night: 79.5, bait: 85.5, odds: 94.5, search: 102.5, asks: 109.5, timeout: 118.5, hall: 124.5, morning: 138.5, savior: 144.5, end: 154 }
+/** The music counts in half seconds. */
+export const B = 0.5, LEAD = 0, SECONDS = cues.end
+/** The walk: when each layer is reached, in seconds from its start. The sixth holds the wrong turn. */
+export const layers = [0, 5, 10.5, 16, 22, 28.5, 40.5], BACK = 45.5, HOME = 55.5
