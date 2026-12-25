@@ -16,6 +16,9 @@ npm run build    # writes dist/
 | `src/cell.ts` | What each vault in the hall shows: name, plugins, lock and time left |
 | `src/demo.ts` | The simulated agent and shell sessions |
 | `src/views.ts` | The window that sweeps between Rules and Activity |
+| `src/cinema.ts` | Opens the film with sound when the banner is clicked |
+| `film/` | How the film is made: its timing, picture and music. `node film/record.mjs` records it |
+| `public/film/` | The finished film, wide and tall |
 | `public/shots/` | App screenshots, all with made-up test data |
 
 The banner is drawn from two numbers, film time and scroll position, so any frame can be drawn again exactly. In `npm run dev`, `cvShow(12.5, 0)` in the browser console shows one moment.

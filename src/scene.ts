@@ -32,8 +32,12 @@ function arc(r0: number, r1: number, a0: number, a1: number, depth: number, beve
 
 interface Moving { node: THREE.Object3D; dir: THREE.Vector2; travel: number; delay: number; z: number }
 
+/** For the recorded film: its own camera and door, in place of the ones the page drives. */
+export interface Shot { open: number; work: number; pulled: number; lead: number; follow: number; streams: number; bloom: number; p: number[]; l: number[]; fov: number; roll: number }
+
 export interface Scene {
-  render(film: number, scroll: number, pointer: { x: number; y: number }): void
+  world: THREE.Scene
+  render(film: number, scroll: number, pointer: { x: number; y: number }, shot?: Shot): void
   resize(w: number, h: number, dpr: number): void
   dispose(): void
 }
@@ -229,24 +233,25 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
   const a = new THREE.Vector3(), b = new THREE.Vector3(), look = new THREE.Vector3()
 
   return {
+    world: scene,
     resize(w, h, dpr) {
       width = w; height = h
       renderer.setPixelRatio(dpr); renderer.setSize(w, h, false)
       composer.setPixelRatio(dpr); composer.setSize(w, h)
       camera.aspect = w / h
     },
-    render(film, scroll, pointer) {
-      const open = Math.max(openness(film) * 0.5 * (1 - smooth(0.04, 0.16, scroll)), smooth(0.32, 0.54, scroll))
-      const work = unlocking(film)
+    render(film, scroll, pointer, shot) {
+      const open = shot ? shot.open : Math.max(openness(film) * 0.5 * (1 - smooth(0.04, 0.16, scroll)), smooth(0.32, 0.54, scroll))
+      const work = shot ? shot.work : unlocking(film)
       for (const m of moving) {
         const t = smooth(m.delay, m.delay + 0.8, open) * m.travel
         m.node.position.set(m.dir.x * t, m.dir.y * t, m.z)
       }
       blades.rotation.z = open * 0.5
       for (const d of dials) d.group.rotation.z = d.speed * (film * 0.035 + work * 2.1 + scroll * 5)
-      const pulled = Math.max(work > 0.6 ? smooth(0.6, 1, work) : 0, smooth(0.26, 0.36, scroll))
+      const pulled = shot ? shot.pulled : Math.max(work > 0.6 ? smooth(0.6, 1, work) : 0, smooth(0.26, 0.36, scroll))
       for (const p of bolts) { const r = 6.05 + pulled * 0.85; p.node.position.set(Math.cos(p.a) * r, Math.sin(p.a) * r, 0.62) }
-      const lead = smooth(0.45, 0.74, scroll)
+      const lead = shot ? shot.lead : smooth(0.45, 0.74, scroll)
       hub.position.z = -0.35 - open * 1.8 - lead * 47.6
       core.rotation.z = film * 0.12 + scroll * 4
       platters.forEach((p, i) => { p.rotation.y = film * (0.4 + (i % 4) * 0.2) })
@@ -262,12 +267,17 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       // Keep the door beside the words: right of them on a wide screen, above them on a tall one.
       const beside = 1 - smooth(0.28, 0.46, scroll) * 1.7 + smooth(0.52, 0.68, scroll) * 1.6 - smooth(0.78, 0.92, scroll) * 0.9
       camera.setViewOffset(width, height, -width * 0.2 * (1 - tall) * beside, height * 0.2 * tall, width, height)
+      if (shot) {
+        z = shot.p[2]
+        camera.position.fromArray(shot.p); camera.lookAt(look.fromArray(shot.l)); camera.rotateZ(shot.roll)
+        camera.fov = shot.fov; camera.clearViewOffset(); bloom.strength = shot.bloom
+      }
       camera.updateProjectionMatrix()
 
       // Only the vaults in view are redrawn, 30 times a second at most.
       const tick = Math.floor(film * 30)
       for (const v of cells) {
-        if (z < v.z || z - v.z > 34 || open < 0.01) continue
+        if (z < v.z - (shot ? 8 : 0) || z - v.z > 34 || open < 0.01) continue
         const s = v.vault.state(film, scroll), seen = `${tick} ${s.open}`
         if (seen === v.seen) continue
         v.seen = seen; drawCell(v.x, v.vault, s, film); v.tex.needsUpdate = true
@@ -276,11 +286,11 @@ export function createScene(canvas: HTMLCanvasElement): Scene {
       }
 
       inside.intensity = open * 300 * (1 - lead * 0.8); inside.position.set(0, 3, -6 - lead * 30)
-      follow.position.set(0, 1.2, z - 3); follow.intensity = smooth(0.5, 0.6, scroll) * 22
+      follow.position.set(0, 1.2, z - 3); follow.intensity = shot ? shot.follow : smooth(0.5, 0.6, scroll) * 22
       seam.color.setHex(GREEN).multiplyScalar(1.1 + work * 1.1 + open * 1.2)
 
       const pass = smooth(0.22, 0.42, open)
-      const quiet = 1 - smooth(0.9, 1, scroll) * 0.6
+      const quiet = shot ? shot.streams : 1 - smooth(0.9, 1, scroll) * 0.6
       let o = 0
       for (const g of agents) {
         const head = (film * g.speed + g.off) % 1

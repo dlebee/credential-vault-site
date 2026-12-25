@@ -49,10 +49,26 @@ a { color: var(--green); text-underline-offset: 4px; text-decoration-thickness: 
 .hero-copy { max-width: min(760px, 58vw); }
 .lead { margin: 20px 0 28px; font-size: clamp(1.08rem, 1.45vw, 1.35rem); line-height: 1.5; color: #d2ded8; max-width: 31em; text-shadow: 0 0 18px var(--bg), 0 0 4px var(--bg); }
 .soon { margin-top: 18px; color: var(--dim); font-size: .95rem; }
-.player { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0 14px; }
+.player { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 0 14px; }
 .play { width: 44px; height: 44px; border-radius: 50%; border: 1px solid #3a5147; background: rgba(4, 7, 6, .6); color: var(--ink); cursor: pointer; display: grid; place-items: center; }
 .play:hover { border-color: var(--green); }
 .play svg { fill: currentColor; } .play .i-play { display: none; } .play[aria-pressed="true"] .i-play { display: block; } .play[aria-pressed="true"] .i-pause { display: none; }
+/* The film: a click anywhere on the banner, or the button, opens it. */
+.hero { cursor: pointer; } .hero :is(h1, p) { cursor: text; }
+.watch { display: inline-flex; align-items: center; justify-content: center; gap: 10px; min-height: 44px; padding: 0 18px; border-radius: 99px; border: 1px solid var(--green); background: rgba(4, 7, 6, .7); color: var(--ink); font: 600 .98rem var(--body); cursor: pointer; white-space: nowrap; transition: background .2s, color .2s, box-shadow .3s; }
+.watch svg { fill: var(--green); } .watch span { color: var(--dim); font: 500 .85rem var(--mono); }
+.hero:hover .watch { box-shadow: 0 0 30px rgba(92, 214, 153, .3); } .watch:hover { background: var(--green); color: var(--on-green); } .watch:hover svg { fill: var(--on-green); } .watch:hover span { color: var(--on-green); }
+.cinema { width: 100vw; height: 100vh; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: #000; overflow: hidden; }
+.cinema[open] { animation: lights .5s; } .cinema::backdrop { background: #000; } @keyframes lights { from { opacity: 0; } }
+.cinema video { width: 100%; height: 100%; display: block; object-fit: contain; outline: none; }
+.cinema button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; border: 1px solid #3a5147; background: rgba(4, 7, 6, .7); cursor: pointer; } .cinema button:hover { border-color: var(--green); }
+.leave { position: absolute; top: max(16px, env(safe-area-inset-top)); right: 16px; }
+.cinema svg { fill: var(--ink); } .leave svg, .hush :is(.on, .off) { fill: none; stroke: var(--ink); stroke-width: 1.6; stroke-linecap: round; }
+.desk { position: absolute; inset: auto 0 0; display: flex; align-items: center; gap: 14px; padding: 40px 16px max(16px, env(safe-area-inset-bottom)); background: linear-gradient(0deg, rgba(4, 7, 6, .85), transparent); }
+.desk input { flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: var(--green); cursor: pointer; }
+.go[data-paused] .i-pause, .go:not([data-paused]) .i-play, .hush[aria-pressed="true"] .off, .hush[aria-pressed="false"] .on { display: none; }
+/* The controls leave while the film plays, and come back with a move or a tap. */
+.desk, .leave { transition: opacity .4s; } .cinema.quiet { cursor: none; } .cinema.quiet :is(.desk, .leave):not(:focus-within, :focus-visible) { opacity: 0; pointer-events: none; }
 .beat { font: 500 1rem var(--body); color: var(--ink); min-height: 1.6em; }
 .track { grid-column: 1 / -1; margin-top: 16px; height: 2px; background: #1c2a24; } .track i { display: block; height: 100%; background: var(--green); transform-origin: 0 0; transform: scaleX(0); }
 
@@ -145,6 +161,7 @@ footer { border-top: 1px solid var(--line); padding: 28px 0; font-size: .93rem; 
   .name, .extra { display: none; } .claim { text-wrap: balance; }
   h1 { font-size: clamp(2.1rem, 9.8vw, 2.7rem); } .claim { font-size: 1.2rem; margin-top: 10px; } .lead { font-size: 1rem; margin: 8px 0 18px; }
   .hero { gap: 18px; padding-bottom: 16px; } .hero .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .hero .btn { padding: 13px 6px; font-size: .95rem; text-align: center; }
+  .watch { grid-column: 1 / -1; margin-top: 12px; }
   .soon { margin-top: 12px; font-size: .85rem; } .beat { font-size: .92rem; }
   .proof .window { aspect-ratio: 4 / 5; } .proof .window img { object-position: 34% 0; }
   .shade { background: linear-gradient(0deg, var(--bg) 18%, rgba(4, 7, 6, .8) 38%, transparent 56%); }

@@ -4,7 +4,7 @@ import { defineConfig } from 'vite'
 // dev server needs inline styles and a socket. GitHub Pages can't send headers, so it is
 // a <meta>, which cannot carry frame-ancestors.
 const csp = [
-  "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "font-src 'self'",
+  "default-src 'none'", "script-src 'self'", "style-src 'self'", "img-src 'self'", "font-src 'self'", "media-src 'self'",
   "base-uri 'none'", "form-action 'none'",
 ].join('; ')
 

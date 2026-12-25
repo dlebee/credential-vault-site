@@ -4,12 +4,13 @@ import '@fontsource-variable/jetbrains-mono'
 import './style.css'
 import { LENGTH, beatAt, beats } from './film.ts'
 import { startDemo, startShell } from './demo.ts'
+import { startCinema } from './cinema.ts'
 import { startBounce, startViews } from './views.ts'
 
 const $ = <T extends Element>(s: string) => document.querySelector<T>(s)!
 const calm = matchMedia('(prefers-reduced-motion: reduce)')
 const journey = $<HTMLElement>('.journey'), stage = $<HTMLElement>('.stage'), bar = $<HTMLElement>('.bar')
-const beat = $<HTMLElement>('.beat'), track = $<HTMLElement>('.track i'), play = $<HTMLButtonElement>('.play')
+const beat = $<HTMLElement>('.beat'), track = $<HTMLElement>('.track i'), play = $<HTMLButtonElement>('.play'), cinema = $<HTMLDialogElement>('.cinema')
 
 let film = 1.5, playing = !calm.matches, scroll = 0, shown = 0, last = 0, dirty = true, line = -1
 const pointer = { x: 0, y: 0 }, eased = { x: 0, y: 0 }
@@ -102,7 +103,7 @@ async function banner() {
   const frame = (now: number) => {
     requestAnimationFrame(frame)
     const raw = (now - last) / 1000, dt = Math.min(0.05, raw); last = now
-    if (journey.getBoundingClientRect().bottom < 0) return
+    if (cinema.open || journey.getBoundingClientRect().bottom < 0) return
     if (playing) { film += dt; caption() }
     const settling = Math.abs(scroll - shown) > 0.0002
     // Reduced motion: no glide, the picture steps with the page.
@@ -120,6 +121,6 @@ async function banner() {
   if (import.meta.env.DEV) Object.assign(window, { cvShow: (f: number, s: number) => { setPlaying(false); film = f; caption(); scene.render(f, s, { x: 0, y: 0 }) } })
 }
 
-setPlaying(playing); caption(); onScroll(); startDemo(); startShell(); startViews(); startBounce()
+setPlaying(playing); caption(); onScroll(); startDemo(); startShell(); startViews(); startBounce(); startCinema()
 // Without 3D graphics the page keeps its still background.
 banner().catch((e) => console.warn('banner unavailable', e))

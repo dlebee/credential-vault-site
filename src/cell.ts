@@ -2,11 +2,11 @@
 // Drawn from the same numbers as the film, so every frame repeats exactly.
 import logoSvg from './logo.svg?raw'
 
-const [shackle, body] = [...logoSvg.matchAll(/ d="([^"]+)"/g)].map((m) => new Path2D(m[1]))
+export const [shackle, body] = [...logoSvg.matchAll(/ d="([^"]+)"/g)].map((m) => new Path2D(m[1]))
 const clamp = (x: number) => Math.min(1, Math.max(0, x))
 const smooth = (a: number, b: number, x: number) => { const t = clamp((x - a) / (b - a)); return t * t * (3 - 2 * t) }
 
-export interface State { open: number; level: number; asking: boolean }
+export interface State { open: number; level: number; asking: boolean; left?: number }
 export interface Vault { name: string; plugins: string[]; state(film: number, scroll: number): State }
 
 /** Time running out over one film, topped up again just before it repeats. */
@@ -51,7 +51,7 @@ export function drawCell(x: CanvasRenderingContext2D, v: Vault, s: State, film: 
   }
   x.restore()
 
-  const left = Math.max(0, Math.round(s.level * 900))
+  const left = Math.max(0, Math.round(s.left ?? s.level * 900))
   x.fillStyle = s.asking ? '#e4f6ed' : color; x.font = `500 32px ${mono}`
   x.globalAlpha = s.asking ? 0.65 + 0.35 * Math.sin(film * 4) : 1
   x.fillText(s.asking ? 'waiting for you' : s.open < 0.05 ? 'locked' : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`, W / 2, 262)

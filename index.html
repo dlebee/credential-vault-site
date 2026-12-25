@@ -29,6 +29,14 @@
       </nav>
     </header>
 
+    <dialog class="cinema" aria-label="The Credential Vault film"><video playsinline preload="none"></video>
+      <div class="desk">
+        <button class="go" type="button" aria-label="Pause"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path class="i-pause" d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z"/><path class="i-play" d="M4 2l9.5 6L4 14z"/></svg></button>
+        <input type="range" min="0" max="1" step="any" value="0" aria-label="Position in the film" />
+        <button class="hush" type="button" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 16 16" width="17" height="17" aria-hidden="true"><path d="M1.5 5.7h2.8L8 2.6v10.8l-3.7-3.1H1.5z"/><path class="on" d="M10.3 5.5a3.6 3.6 0 0 1 0 5M12.2 3.6a6.2 6.2 0 0 1 0 8.8"/><path class="off" d="M10.5 6l4 4M14.5 6l-4 4"/></svg></button>
+      </div>
+      <button class="leave" type="button" aria-label="Close the film"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></dialog>
+
     <main id="top">
       <div class="journey">
         <div class="track-3d" aria-hidden="true"><div class="stage"><canvas></canvas><div class="shade"></div></div></div>
@@ -48,6 +56,7 @@
           <div class="player">
             <button class="play" type="button" aria-label="Pause the film" aria-pressed="false"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path class="i-pause" d="M3 2h3.4v12H3zM9.6 2H13v12H9.6z"/><path class="i-play" d="M4 2l9.5 6L4 14z"/></svg></button>
             <p class="beat"></p>
+            <button class="watch" type="button" aria-haspopup="dialog"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M4 2l9.5 6L4 14z"/></svg>Watch the film<span>1:05</span></button>
             <div class="track" aria-hidden="true"><i></i></div>
           </div>
         </section>
