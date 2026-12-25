@@ -1,4 +1,5 @@
-// The film's music, made from scratch: an orchestra of electric strings, brass and big drums over a techno pulse.
+// The film's music, made from scratch, for strings only: violins, violas, cellos and double basses.
+// The door, the bolts and the frozen moments have their own sounds; nothing else plays.
 import { B, LEAD, SECONDS } from './score.ts'
 
 export async function sound() {
@@ -18,7 +19,7 @@ export async function sound() {
   const comp = x.createDynamicsCompressor(); comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.004; comp.release.value = 0.12
   const out = shape(1.25); comp.connect(out); out.connect(x.destination)
   const drums = gain(0.9, comp)
-  // Everything but the drums ducks under the kick, and goes under water in a freeze.
+  // The music goes under water in a freeze.
   const water = filt('lowpass', 20000, 0.5, comp), music = gain(1, water)
   const hall = x.createConvolver(); hall.buffer = buf(3.6, (t) => (rnd() * 2 - 1) * Math.exp(-t * 1.9) * Math.min(1, t * 60)); hall.connect(gain(0.5, comp))
   const toHall = (n: AudioNode, v: number) => n.connect(gain(v, hall))
@@ -35,13 +36,6 @@ export async function sound() {
     const c = gain(0, drums); env(c.gain, t, v * 0.35, 0.001, 0.012); hiss(t, 0.03, filt('highpass', 2500, 0.7, c))
     if (duck) { music.gain.setValueAtTime(1, t); music.gain.linearRampToValueAtTime(0.28, t + 0.012); music.gain.linearRampToValueAtTime(1, t + B * 0.7) }
   }
-  const clap = (b: number, v = 0.5, snare = false) => {
-    const t = T(b)
-    for (const d of [0, 0.011, 0.023]) { const g = gain(0, drums); env(g.gain, t + d, v, 0.001, snare ? 0.22 : 0.13); toHall(g, 0.25); hiss(t + d, 0.3, filt('bandpass', snare ? 1900 : 1500, 0.8, g)) }
-    if (snare) { const g = gain(0, drums); env(g.gain, t, v * 1.2, 0.001, 0.14); osc('triangle', 210, t, 0.2, g).frequency.exponentialRampToValueAtTime(150, t + 0.1) }
-  }
-  const hat = (b: number, v = 0.16, len = 0.035) => { const t = T(b), g = gain(0, drums); env(g.gain, t, v, 0.001, len); hiss(t, len + 0.03, filt('highpass', 8200, 0.8, g)) }
-  const crash = (b: number, v = 0.3) => { const t = T(b), g = gain(0, comp); env(g.gain, t, v, 0.002, 1.7); toHall(g, 0.5); hiss(t, 1.9, filt('highpass', 6200, 0.5, g)) }
   const boom = (b: number, v = 1, len = 2.4) => {
     const t = T(b), g = gain(0, comp); env(g.gain, t, v, 0.003, len); toHall(g, 0.3)
     const d = shape(3); d.connect(g); osc('sine', 120, t, len + 0.1, d).frequency.exponentialRampToValueAtTime(29, t + 0.5)
@@ -49,11 +43,6 @@ export async function sound() {
   }
   /** Struck steel: the bolts and the door. */
   const steel = (b: number, v = 0.25, f = 210) => { const t = T(b), g = gain(0, comp); env(g.gain, t, v, 0.001, 0.55); toHall(g, 0.9); for (const [k, a] of [[1, 1], [2.76, 0.6], [5.4, 0.4], [8.93, 0.22]]) osc('sine', f * k, t, 0.6, gain(a * 0.4, g)) }
-  const rise = (b0: number, b1: number, v: number) => {
-    const t0 = T(b0), t1 = T(b1), g = gain(0, comp); g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t1 - 0.01); g.gain.linearRampToValueAtTime(0, t1); toHall(g, 0.3)
-    const f = filt('bandpass', 300, 1.6, g); f.frequency.setValueAtTime(300, t0); f.frequency.exponentialRampToValueAtTime(7500, t1); hiss(t0, t1 - t0, f)
-    const h = gain(0.2, g), o = osc('sawtooth', 73.4, t0, t1 - t0, h); o.frequency.exponentialRampToValueAtTime(587, t1)
-  }
   /** Air rushing backwards into a freeze, and time winding down with it. */
   const freeze = (b0: number, b1: number) => {
     const t = T(b0), e = T(b1)
@@ -68,27 +57,7 @@ export async function sound() {
   }
 
   const D1 = 36.708, semi = (n: number) => 2 ** (n / 12)
-  const bass = (b: number, n: number, len: number, v: number, cut: number) => {
-    const t = T(b), l = len * B, g = gain(0, music); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.004); g.gain.setValueAtTime(v, t + l * 0.6); g.gain.linearRampToValueAtTime(0, t + l)
-    const d = shape(2.5), f = filt('lowpass', cut, 7, d); d.connect(g); f.frequency.setValueAtTime(cut, t); f.frequency.exponentialRampToValueAtTime(90, t + l)
-    for (const c of [-7, 7]) osc('sawtooth', D1 * 2 * semi(n), t, l + 0.02, gain(0.4, f), c)
-  }
-  const pad = (b0: number, b1: number, notes: number[], v: number, c0: number, c1: number) => {
-    const t = T(b0), e = T(b1), g = gain(0, music); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + (e - t) * 0.4); g.gain.setValueAtTime(v, e - 0.1); g.gain.linearRampToValueAtTime(0, e); toHall(g, 0.5)
-    const f = filt('lowpass', c0, 2, g); f.frequency.setValueAtTime(c0, t); f.frequency.exponentialRampToValueAtTime(c1, e); for (const n of notes) for (const c of [-12, 11]) osc('sawtooth', D1 * 2 * semi(n), t, e - t, gain(0.2, f), c)
-  }
 
-  const brass = (b: number, len: number, notes: number[], v: number) => {
-    const t = T(b), l = len * B, g = gain(0, music); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t + 0.06); g.gain.linearRampToValueAtTime(v * 0.75, t + l * 0.6); g.gain.linearRampToValueAtTime(0, t + l + 0.12); toHall(g, 0.6)
-    // Brass opens up as it is blown, then settles.
-    const f = filt('lowpass', 500, 1.2, g); f.frequency.setValueAtTime(500, t); f.frequency.linearRampToValueAtTime(3100, t + 0.09); f.frequency.exponentialRampToValueAtTime(1300, t + Math.max(0.2, l))
-    for (const n of notes) for (const c of [-6, 6]) osc('sawtooth', D1 * semi(n), t, l + 0.14, gain(0.25, f), c)
-  }
-  const taiko = (b: number, v = 0.6) => {
-    const t = T(b), g = gain(0, drums); env(g.gain, t, v, 0.003, 0.5); toHall(g, 0.5)
-    const d = shape(2); d.connect(g); osc('sine', 95, t, 0.55, d).frequency.exponentialRampToValueAtTime(48, t + 0.25)
-    const n = gain(0, drums); env(n.gain, t, v * 0.3, 0.001, 0.06); hiss(t, 0.08, filt('lowpass', 900, 0.7, n))
-  }
   // Electric strings. Notes count half steps up from the lowest D: 24 is a cello's D, 48 a violin's.
   const strings = gain(1, music); toHall(strings, 0.75)
   const bow = (b: number, len: number, n: number, v: number, bright = 2200) => {
@@ -115,76 +84,83 @@ export async function sound() {
   run(8, 12, Dm, 0.5, 0.09, 0.12, 1300); run(12, 16, Bb, 0.5, 0.12, 0.14, 1600); run(16, 19, Gm, 0.25, 0.12, 0.14, 1900); run(19, 22, A, 0.25, 0.14, 0.16, 2200)
   run(22, 24, Dm, 0.25, 0.16, 0.17, 2600); run(24, 26, Bb, 0.25, 0.17, 0.18, 2900); run(26, 28, Gm, 0.25, 0.18, 0.2, 3300); run(28, 31, A, 0.25, 0.2, 0.26, 4000)
   for (const [b, l, n, v] of [[8, 4, 24, 0.13], [12, 4, 20, 0.14], [16, 3, 17, 0.15], [19, 3, 19, 0.16], [22, 2, 24, 0.16], [24, 2, 20, 0.16], [26, 2, 17, 0.17], [28, 2.9, 19, 0.2], [22, 2, 48, 0.09], [24, 2, 51, 0.11], [26, 2, 53, 0.13], [28, 1.5, 55, 0.15], [29.5, 1.4, 59, 0.18]]) bow(b, l, n, v, 2600)
-  // Over the techno
+  // Over the driving low strings
   run(32, 40, Dm, 0.25, 0.15, 0.17, 3400); run(40, 44, F, 0.25, 0.16, 0.17, 3600); run(44, 48, C, 0.25, 0.17, 0.18, 3800); run(56, 60, Dm, 0.25, 0.17, 0.17, 3800); run(60, 63, Eb, 0.25, 0.17, 0.19, 4200)
   for (const [b, l, n] of [[40, 4, 48], [44, 3, 50], [47, 1, 46], [60, 3, 56]]) bow(b, l, n, 0.1, 3600)
   bow(64, 6, 24, 0.12, 1400); bow(70, 5, 22, 0.12, 1500); bow(75, 4, 19, 0.15, 1900)
   // Through the open door
-  for (const [b, l, n] of [[80, 3, 48], [83, 1, 51], [84, 2, 50], [86, 2, 46], [88, 3, 48], [91, 1, 55], [92, 2, 53], [94, 2, 49]]) { bow(b, l, n, 0.17, 4200); bow(b, l, n - 12, 0.1, 2600); brass(b, l, [n - 12, n - 24], 0.13) }
+  for (const [b, l, n] of [[80, 3, 48], [83, 1, 51], [84, 2, 50], [86, 2, 46], [88, 3, 48], [91, 1, 55], [92, 2, 53], [94, 2, 49]]) { bow(b, l, n, 0.17, 4200); bow(b, l, n - 12, 0.1, 2600) }
   run(104, 108, Dm, 0.25, 0.17, 0.19, 4000); run(108, 111, F, 0.25, 0.19, 0.21, 4400); for (const [b, l, n] of [[104, 4, 55], [108, 2, 56], [110, 1.8, 58]]) bow(b, l, n, 0.13, 4200)
   bow(118.3, 8, 24, 0.12, 1500); bow(119, 7.4, 48, 0.05, 2400); bow(120.6, 6, 52, 0.05, 2400)
 
-  // One: the threat. Almost nothing, for a long time; then it all arrives at once.
-  pad(-24, 8, [0, 12], 0.34, 48, 130); pad(2, 31, [0, 7, 12], 0.5, 70, 950)
-  boom(-23.9, 0.32, 4); boom(-10, 0.38, 4); boom(2, 0.45, 3.4)
-  for (const [b, v] of [[-20, 0.2], [-14, 0.26], [-6, 0.32], [-2, 0.36], [2, 0.42], [5, 0.46]]) { kick(b, v, false); kick(b + 0.5, v * 0.6, false) }
-  // Something moves, far away in the dark.
-  steel(-17, 0.035, 170); steel(-7.5, 0.05, 226); steel(-1, 0.05, 151); steel(4.5, 0.06, 302)
-  for (const b of [8, 12, 16, 19]) { boom(b, 0.42 + b * 0.012, 1); steel(b, 0.12, 330 + b * 6) }
-  for (let b = 8; b < 22; b += b < 16 ? 2 : 1) { kick(b, 0.46, false); if (b < 16) kick(b + 0.5, 0.28, false) }
-  for (let b = 2; b < 28; b += b < 12 ? 1 : 0.5) hat(b, 0.012 + (b - 2) * 0.0035, 0.02)
-  for (let b = 22; b < 28; b++) { kick(b, 0.72); bass(b + 0.5, 0, 0.4, 0.12 + (b - 22) * 0.025, 300 + (b - 22) * 60) }
-  for (let b = 28; b < 30; b += 0.5) { kick(b, 0.7); clap(b, 0.2) }
-  for (let b = 30; b < 31; b += 0.25) { kick(b, 0.7); clap(b, 0.3) }
-  rise(10, 31, 0.5)
-
-  // Two: sealed
-  /** A techno pulse under an orchestra: low strings driving in sixteenths, brass hits, big drums. */
-  const techno = (b0: number, b1: number, root: (b: number) => number) => {
-    for (let b = b0; b < b1; b++) {
-      const r = root(b)
-      kick(b, 1); hat(b + 0.5, 0.15, 0.08); if (b % 2) clap(b, 0.2)
-      for (const q of [0.25, 0.75]) hat(b + q, 0.05)
-      bass(b + 0.02, r, 0.95, 0.3, 240)
-      for (let q = 0; q < 4; q++) pluck(b + q / 4, [12, 12, 24, 12][q] + r, q ? 0.16 : 0.24, 1500 + ((b - b0) / (b1 - b0)) * 1600)
+  const pizz = (b: number, n: number, v: number) => {
+    const t = T(b), g = gain(0, strings); env(g.gain, t, v, 0.003, 0.3)
+    const f = filt('lowpass', 2200, 1, g); f.frequency.setValueAtTime(2200, t); f.frequency.exponentialRampToValueAtTime(300, t + 0.2)
+    osc('triangle', D1 * semi(n), t, 0.36, f); osc('sawtooth', D1 * semi(n), t, 0.36, gain(0.25, f))
+  }
+  /** Tremolo: bows shaking fast, growing from v0 to v1. */
+  const trem = (b0: number, b1: number, notes: number[], v0: number, v1: number, bright = 2600) => {
+    const t0 = T(b0), t1 = T(b1), g = gain(0, strings); g.gain.setValueAtTime(Math.max(0.001, v0), t0); g.gain.exponentialRampToValueAtTime(v1, t1 - 0.02); g.gain.linearRampToValueAtTime(0, t1 + 0.05)
+    const am = gain(0.6, g), depth = x.createGain(); depth.gain.value = 0.4; depth.connect(am.gain); osc('sine', 13, t0, t1 - t0 + 0.1, depth)
+    const f = filt('lowpass', bright, 0.8, am); for (const n of notes) for (const c of [-9, 8]) osc('sawtooth', D1 * semi(n), t0, t1 - t0 + 0.06, gain(0.25, f), c)
+  }
+  /** A short, hard stroke from the whole section. */
+  const marc = (b: number, notes: number[], v: number) => { for (const n of notes) bow(b, 0.4, n, v, 3600) }
+  /** Cellos and basses driving in sixteenths, a held bass note under them, accents on top. */
+  const drive = (b0: number, b1: number, root: (b: number) => number) => {
+    for (let b = b0; b < b1; b++) for (let q = 0; q < 4; q++) {
+      const r = root(b), v = q ? 0.24 : 0.36, bright = 1500 + ((b - b0) / (b1 - b0)) * 1600
+      pluck(b + q / 4, 12 + r, v, bright); pluck(b + q / 4, [24, 24, 31, 24][q] + r, v * 0.8, bright + 600)
     }
     for (let b = b0; b < b1; b += 4) {
-      const r = root(b)
-      brass(b, Math.min(3.8, b1 - b - 0.2), [12 + r, 19 + r, 24 + r], 0.1); taiko(b, 0.6); taiko(b + 2.5, 0.4); taiko(b + 3, 0.5)
-      for (const q of [0, 0.75, 1.5, 2.75, 3.5]) if (b + q < b1) brass(b + q, 0.4, [24 + r, 31 + r, 36 + r], 0.13)
+      const r = root(b), len = Math.min(3.9, b1 - b - 0.1)
+      bow(b, len, r, 0.34, 420); bow(b, len, 12 + r, 0.18, 700)
+      for (const q of [0, 0.75, 1.5, 2.75, 3.5]) if (b + q < b1) marc(b + q, [24 + r, 31 + r, 36 + r, 43 + r], 0.14)
     }
   }
-  crash(32); crash(56, 0.24); crash(80, 0.34); crash(104, 0.24); crash(112, 0.3)
+
+  // One: the threat. A bass note in the dark, for a long time; then the whole section arrives.
+  bow(-24, 32, 0, 0.2, 260); bow(-24, 32, 12, 0.1, 420)
+  boom(-23.9, 0.3, 4); boom(-10, 0.3, 4)
+  for (const [b, v] of [[-20, 0.2], [-14, 0.26], [-6, 0.32], [-2, 0.36], [2, 0.42], [5, 0.46]]) { pizz(b, 12, v); pizz(b + 0.5, 12, v * 0.6) }
+  // Something moves, far away.
+  steel(-17, 0.035, 170); steel(-7.5, 0.05, 226); steel(-1, 0.05, 151); steel(4.5, 0.06, 302)
+  for (const b of [8, 12, 16, 19]) { boom(b, 0.3 + b * 0.008, 1); marc(b, [12, 24, 31], 0.2) }
+  for (let b = 8; b < 22; b += b < 16 ? 2 : 1) { pizz(b, 12, 0.4); if (b < 16) pizz(b + 0.5, 12, 0.25) }
+  for (let b = 22; b < 28; b += 0.5) { pluck(b, 12, 0.2 + (b - 22) * 0.02, 1400); pluck(b, 24, 0.14 + (b - 22) * 0.02, 1800) }
+  for (let b = 28; b < 31; b += 0.25) { pluck(b, 12, 0.34, 2000); pluck(b, 24 + (b >= 30 ? 7 : 0), 0.28, 2600) }
+  for (const b of [28, 29, 30, 30.5]) marc(b, [19, 31, 43], 0.16)
+  trem(10, 31, [43, 48, 55], 0.004, 0.2, 3200)
+
+  // Two: sealed
   boom(32, 1); steel(32, 0.5, 140); for (const b of [36, 36.5, 37, 37.5]) steel(b, 0.3, 260 + (b - 36) * 90)
-  techno(32, 48, (b) => (b < 40 ? 0 : b < 44 ? 3 : -2))
+  drive(32, 48, (b) => (b < 40 ? 0 : b < 44 ? 3 : -2))
   freeze(48, 56)
   boom(56, 1); steel(56, 0.4, 180)
-  techno(56, 63, (b) => (b < 60 ? 0 : 1)); for (let q = 63; q < 64; q += 0.25) clap(q, 0.4, true)
+  drive(56, 63, (b) => (b < 60 ? 0 : 1)); for (let q = 63; q < 64; q += 0.125) pluck(q, 25 + Math.floor((q - 63) * 8), 0.3, 3000)
 
-  // Three: the ask
-  boom(64, 0.6, 3); pad(64, 79, [0, 3, 7, 14], 0.42, 260, 2400)
+  // Three: the ask. Almost alone again.
+  boom(64, 0.5, 3); for (const [n, v] of [[12, 0.12], [24, 0.07], [27, 0.06], [31, 0.06], [38, 0.05]]) bow(64, 14.6, n, v, 1300)
   const tune = [0, 7, 12, 15, 14, 7, 3, 10]
-  for (let i = 0; i < 28; i++) { const t = T(64 + i / 2), g = gain(0, music); env(g.gain, t, 0.09, 0.004, 0.5); toHall(g, 1.1); osc('triangle', D1 * 8 * semi(tune[i % 8]), t, 0.6, g) }
-  for (let b = 64; b < 78; b += 4) { kick(b, 0.5, false); kick(b + 0.5, 0.3, false) }
-  rise(72, 79, 0.42)
-  { const t = T(78), g = gain(0, comp); env(g.gain, t, 0.3, 0.002, 0.9); toHall(g, 1); for (const f of [587.3, 880, 1174.7]) osc('sine', f, t, 1, gain(0.35, g)) }
-  boom(78, 0.5, 0.5)
+  for (let i = 0; i < 28; i++) pizz(64 + i / 2, 36 + tune[i % 8], 0.16)
+  for (let b = 64; b < 78; b += 4) { pizz(b, 12, 0.36); pizz(b + 0.5, 12, 0.22) }
+  trem(72, 79, [38, 43, 50], 0.004, 0.16, 3000)
+  bow(78, 2, 60, 0.07, 5200); bow(78, 2, 67, 0.05, 5200); boom(78, 0.4, 0.5)
 
   // Four: open
   boom(80, 1.1, 2.6); steel(80, 0.5, 120)
-  techno(80, 96, (b) => (b < 84 ? 0 : b < 88 ? -2 : b < 92 ? 0 : b < 94 ? 5 : 1))
+  drive(80, 96, (b) => (b < 84 ? 0 : b < 88 ? -2 : b < 92 ? 0 : b < 94 ? 5 : 1))
   run(80, 84, Dm, 0.25, 0.19, 0.2, 4200); run(84, 88, C, 0.25, 0.2, 0.2, 4200); run(88, 92, Dm, 0.25, 0.2, 0.21, 4400); run(92, 94, Gm, 0.25, 0.21, 0.21, 4400); run(94, 96, Eb, 0.25, 0.21, 0.23, 4600)
-  for (const b of [82, 86, 90, 94, 95, 95.5]) taiko(b, 0.5)
   for (const b of [84, 88, 92]) steel(b, 0.24, 420)
   freeze(96, 104)
   boom(104, 1); steel(104, 0.4, 160)
-  techno(104, 111, (b) => (b < 108 ? 0 : 3))
-  for (let q = 110; q < 112; q += 0.25) clap(q, 0.2 + (q - 110) * 0.15, true); rise(106, 112, 0.4)
+  drive(104, 111, (b) => (b < 108 ? 0 : 3))
+  trem(106, 112, [48, 55, 60], 0.004, 0.2, 3600); for (let q = 111; q < 112; q += 0.125) pluck(q, 31 + Math.floor((q - 111) * 8), 0.3, 3200)
 
   // Five: sealed again
-  boom(112, 1.2, 4.2); steel(112, 0.6, 110); steel(112.12, 0.3, 175)
+  boom(112, 1.2, 4.2); steel(112, 0.6, 110); steel(112.12, 0.3, 175); marc(112, [0, 12, 24, 31, 36], 0.22)
   { const t = T(118); for (const [d, f] of [[0, 1900], [0.07, 1250]]) { const g = gain(0, comp); env(g.gain, t + d, 0.4, 0.001, 0.05); toHall(g, 0.6); hiss(t + d, 0.08, filt('bandpass', f, 5, g)) } steel(118.1, 0.22, 520); boom(118.1, 0.6, 2.6) }
-  { const t = T(118), e = SECONDS, g = gain(0, comp); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(0.16, t + 1); g.gain.linearRampToValueAtTime(0, e); toHall(g, 0.9); const f = filt('lowpass', 1100, 1, g); for (const n of [0, 7, 12, 16, 19]) for (const c of [-8, 8]) osc('sawtooth', D1 * 2 * semi(n), t, e - t, gain(0.17, f), c) }
+  for (const [n, v] of [[12, 0.1], [31, 0.06], [43, 0.05]]) bow(118.3, 8, n, v, 1600)
 
   const r = await x.startRendering(), L = r.getChannelData(0), R = r.getChannelData(1), n = L.length, v = new DataView(new ArrayBuffer(44 + n * 4))
   const str = (o: number, s: string) => [...s].forEach((ch, i) => v.setUint8(o + i, ch.charCodeAt(0)))
